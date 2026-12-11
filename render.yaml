@@ -1,0 +1,37 @@
+# Despliegue de la API Food Delivery en Render.
+#
+# Con este archivo, en Render basta elegir «New > Blueprint», apuntar a este
+# repositorio y rellenar lo único que falta: la cadena de conexión de MongoDB.
+#
+# Ojo con el plan gratuito: el servicio se duerme tras 15 minutos sin tráfico
+# y tarda cerca de un minuto en despertar. La app lo tiene en cuenta.
+services:
+  - type: web
+    name: sabor-api
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci
+    startCommand: npm start
+    # La raíz de la API responde { success: true }, así que sirve de latido.
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+
+      # Render pregunta por esta al desplegar: es la cadena de conexión de
+      # tu MongoDB Atlas. No se escribe aquí, que este archivo es público.
+      - key: MONGODB_URI
+        sync: false
+
+      - key: DB_NAME
+        value: food_delivery
+
+      # Lo genera Render y no lo ve nadie, que es como debe ser un secreto.
+      - key: JWT_SECRET
+        generateValue: true
+
+      - key: JWT_EXPIRES_IN
+        value: 7d
+
+    # PORT no se define: Render lo inyecta, y src/index.js ya lo respeta.
